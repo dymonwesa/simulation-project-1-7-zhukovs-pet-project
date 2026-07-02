@@ -59,11 +59,13 @@ public class Predator extends Creature {
 
     //MOVING
     public void makeStep(Position position, WorldMap worldMap) {
-        Predator predator = (Predator) worldMap.getEntityAt(position);
-        Position nextPosition = getNextPosition(position, getNearestHerbivore(position, worldMap.getHerbivorePosition()), worldMap);
-        if (!nextPosition.equals(position)) {
-            worldMap.putEntityAt(nextPosition, predator);
-            worldMap.putEntityAt(position, new EmptyCell());
+        if(Herbivore.isAlive()) {
+            Predator predator = (Predator) worldMap.getEntityAt(position);
+            Position nextPosition = getNextPosition(position, getNearestHerbivore(position, worldMap.getHerbivorePosition()), worldMap);
+            if (!nextPosition.equals(position)) {
+                worldMap.putEntityAt(nextPosition, predator);
+                worldMap.putEntityAt(position, new EmptyCell());
+            }
         }
     }
 

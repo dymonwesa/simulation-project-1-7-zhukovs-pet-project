@@ -189,11 +189,13 @@ public class WorldMap {
 
     //MOVE ANIMALS
     public void moveHerbivores() {
-        for (Map.Entry<Position, Herbivore> entry : getHerbivorePosition().entrySet()) {
-            Position position = entry.getKey();
-            Herbivore herbivore = entry.getValue();
-            herbivore.makeMove(position, this);
+        if (Herbivore.isAlive()) {
+            for (Map.Entry<Position, Herbivore> entry : getHerbivorePosition().entrySet()) {
+                Position position = entry.getKey();
+                Herbivore herbivore = entry.getValue();
+                herbivore.makeMove(position, this);
 
+            }
         }
     }
 

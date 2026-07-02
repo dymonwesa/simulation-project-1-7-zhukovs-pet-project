@@ -46,7 +46,11 @@ public class Herbivore extends Creature {
     public static void setMinusNumberOfHerbivore() {
         Herbivore.numberOfHerbivore = numberOfHerbivore-1;
     }
-
+    public static boolean isAlive(){
+        if (Herbivore.numberOfHerbivore <= 0){
+            return false;
+        } else return true;
+    }
 
     public void minusThirtyHP() {
         this.healPoint -= 30;
