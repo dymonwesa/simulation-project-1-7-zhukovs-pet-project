@@ -29,6 +29,15 @@ public class Herbivore extends Creature {
         this.healPoint += 10;
     }
 
+    public void minusThirtyHP() {
+        this.healPoint -= 30;
+    }
+
+
+    public void minusTwoHP() {
+        this.healPoint -= 2;
+    }
+
     public Herbivore() {
         this.healPoint = 50;
         setPlusNumberOfHerbivore();
@@ -41,25 +50,24 @@ public class Herbivore extends Creature {
 
 
     public static void setPlusNumberOfHerbivore() {
-        Herbivore.numberOfHerbivore = numberOfHerbivore+1;
+        Herbivore.numberOfHerbivore = numberOfHerbivore + 1;
     }
+
     public static void setMinusNumberOfHerbivore() {
-        Herbivore.numberOfHerbivore = numberOfHerbivore-1;
+        Herbivore.numberOfHerbivore = numberOfHerbivore - 1;
     }
-    public static boolean isAlive(){
-        if (Herbivore.numberOfHerbivore <= 0){
+
+    public static boolean isAlive() {
+        if (Herbivore.numberOfHerbivore <= 0) {
             return false;
         } else return true;
     }
 
-    public void minusThirtyHP() {
-        this.healPoint -= 30;
-    }
 
-    public void becomeDead(WorldMap worldMap){
-            Position tempPosition = worldMap.getPosition(this);
-            worldMap.putEntityAt(tempPosition,new EmptyCell());
-            setMinusNumberOfHerbivore();
+    public void becomeDead(WorldMap worldMap) {
+        Position tempPosition = worldMap.getPosition(this);
+        worldMap.putEntityAt(tempPosition, new EmptyCell());
+        setMinusNumberOfHerbivore();
     }
 
     public Position getNextPosition(Position p, WorldMap worldMap) {
@@ -84,23 +92,27 @@ public class Herbivore extends Creature {
         return p;
 
     }
-    public void makeStep(Position position,WorldMap worldMap){
-        Position nextPosition = getNextPosition(position,worldMap);
-        if (!nextPosition.equals(position)){
-            if(worldMap.getEntityAt(nextPosition) instanceof Grass){
-                worldMap.putEntityAt(position,new EmptyCell());
-                worldMap.putEntityAt(nextPosition,this);
-            } else if (worldMap.getEntityAt(nextPosition)instanceof EmptyCell)
-                worldMap.putEntityAt(position,new EmptyCell());
-            worldMap.putEntityAt(nextPosition,this);
+
+    public void makeStep(Position position, WorldMap worldMap) {
+        Position nextPosition = getNextPosition(position, worldMap);
+        if (!nextPosition.equals(position)) {
+            if (worldMap.getEntityAt(nextPosition) instanceof Grass) {
+                worldMap.putEntityAt(position, new EmptyCell());
+                worldMap.putEntityAt(nextPosition, this);
+            } else if (worldMap.getEntityAt(nextPosition) instanceof EmptyCell)
+                worldMap.putEntityAt(position, new EmptyCell());
+            worldMap.putEntityAt(nextPosition, this);
             this.addTenHP();
         }
     }
 
     public void makeMove(Position position, WorldMap worldMap) {
-        if (this.getHealPoint()<=0){
+        if (this.getHealPoint() <= 0) {
             becomeDead(worldMap);
-        } else makeStep(position,worldMap);
+        } else {
+            makeStep(position, worldMap);
+            this.minusTwoHP();
+        }
     }
 
 

@@ -84,9 +84,9 @@ public class WorldMap {
     public void generateRandomObjectsOnMap() {
         fillEmptyMap();
         fillRandomPredatorOnMap(5);
-        fillRandomHerbivoreOnMap(5);
-        fillRandomGrassOnMap(10);
-        fillRandomRockOnMap(7);
+        fillRandomHerbivoreOnMap(10);
+        fillRandomGrassOnMap(20);
+        fillRandomRockOnMap(30);
     }
 
     public void fillRandomHerbivoreOnMap(int number) {
