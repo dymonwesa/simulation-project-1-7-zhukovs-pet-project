@@ -12,8 +12,8 @@ import java.util.Map;
 import java.util.Random;
 
 public class Herbivore extends Creature {
-
-    private int healPoint = 50;
+    private static int numberOfHerbivore;
+    private int healPoint;
 
     @Override
     public int getHealPoint() {
@@ -29,6 +29,25 @@ public class Herbivore extends Creature {
         this.healPoint += 10;
     }
 
+    public Herbivore() {
+        this.healPoint = 50;
+        setPlusNumberOfHerbivore();
+    }
+
+
+    public static int getNumberOfHerbivore() {
+        return numberOfHerbivore;
+    }
+
+
+    public static void setPlusNumberOfHerbivore() {
+        Herbivore.numberOfHerbivore = numberOfHerbivore+1;
+    }
+    public static void setMinusNumberOfHerbivore() {
+        Herbivore.numberOfHerbivore = numberOfHerbivore-1;
+    }
+
+
     public void minusThirtyHP() {
         this.healPoint -= 30;
     }
@@ -36,6 +55,7 @@ public class Herbivore extends Creature {
     public void becomeDead(WorldMap worldMap){
             Position tempPosition = worldMap.getPosition(this);
             worldMap.putEntityAt(tempPosition,new EmptyCell());
+            setMinusNumberOfHerbivore();
     }
 
     public Position getNextPosition(Position p, WorldMap worldMap) {

@@ -66,7 +66,9 @@ public class WorldMap {
         return cells.get(position);
     }
 
-
+    public int getCountOfHerbivore(){
+       return Herbivore.getNumberOfHerbivore();
+    }
 
 
 

@@ -22,37 +22,22 @@ public class Predator extends Creature {
         herbivore.minusThirtyHP();
     }
 
-    public Herbivore findVictim(Position position, WorldMap worldMap) {
+    //FINDING
+    public Herbivore findVictimNearby(Position position, WorldMap worldMap) {
         Position[] positions = {
-                new Position(position.getX(), position.getY() + 1),new Position(position.getX() + 1, position.getY() + 1),
-                new Position(position.getX() + 1, position.getY()),new Position(position.getX() + 1, position.getY() - 1),
-                new Position(position.getX(), position.getY() - 1),new Position(position.getX() - 1, position.getY() - 1),
+                new Position(position.getX(), position.getY() + 1), new Position(position.getX() + 1, position.getY() + 1),
+                new Position(position.getX() + 1, position.getY()), new Position(position.getX() + 1, position.getY() - 1),
+                new Position(position.getX(), position.getY() - 1), new Position(position.getX() - 1, position.getY() - 1),
                 new Position(position.getX() - 1, position.getY()), new Position(position.getX() - 1, position.getY() + 1)};
 
         for (Position p : positions) {
             Entity entity = worldMap.getEntityAt(p);
-            if(entity instanceof Herbivore){
+            if (entity instanceof Herbivore) {
                 return (Herbivore) entity;
             }
         }
         return null;
 
-    }
-
-    public void makeStep(Position position, WorldMap worldMap){
-        Predator predator = (Predator) worldMap.getEntityAt(position);
-        Position nextPosition = getNextPosition(position, getNearestHerbivore(position, worldMap.getHerbivorePosition()), worldMap);
-        if (!nextPosition.equals(position)) {
-            worldMap.putEntityAt(nextPosition, predator);
-            worldMap.putEntityAt(position, new EmptyCell());
-        }
-    }
-
-
-    public void makeMove(Position position, WorldMap worldMap) {
-        if(findVictim(position,worldMap)!=null){
-            getAttack(findVictim(position,worldMap));
-        } else makeStep(position,worldMap);
     }
 
     public Position getNearestHerbivore(Position predatorPosition, HashMap<Position, Herbivore> herbivorePositionMap) {
@@ -70,6 +55,23 @@ public class Predator extends Creature {
             }
         }
         return positionHerbivore;
+    }
+
+    //MOVING
+    public void makeStep(Position position, WorldMap worldMap) {
+        Predator predator = (Predator) worldMap.getEntityAt(position);
+        Position nextPosition = getNextPosition(position, getNearestHerbivore(position, worldMap.getHerbivorePosition()), worldMap);
+        if (!nextPosition.equals(position)) {
+            worldMap.putEntityAt(nextPosition, predator);
+            worldMap.putEntityAt(position, new EmptyCell());
+        }
+    }
+
+
+    public void makeMove(Position position, WorldMap worldMap) {
+        if (findVictimNearby(position, worldMap) != null) {
+            getAttack(findVictimNearby(position, worldMap));
+        } else makeStep(position, worldMap);
     }
 
 
