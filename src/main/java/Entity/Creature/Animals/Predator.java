@@ -48,7 +48,7 @@ public class Predator extends Creature {
         for (Map.Entry<Position, Herbivore> entry : herbivorePositionMap.entrySet()) {
             int secondX = entry.getKey().getX();
             int secondY = entry.getKey().getY();
-            int distance = Math.abs((firstX - secondX) * (firstY - secondY));
+            int distance = Math.abs((firstX - secondX) + (firstY - secondY));
             if (tempDistance > distance) {
                 tempDistance = distance;
                 positionHerbivore = entry.getKey();

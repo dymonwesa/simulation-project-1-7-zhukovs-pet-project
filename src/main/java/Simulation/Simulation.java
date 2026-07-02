@@ -21,30 +21,32 @@ public class Simulation {
     }
 
     public void makeMove() {
-        worldMap.moveHerbivores();
-        worldMap.movePredators();
+        if (worldMap.getCountOfHerbivore() <= 0) {
+            System.out.println("ТРАВОЯДНЫЕ ВЫМЕРЛИ");
+        } else {
+            worldMap.moveHerbivores();
+            for (int i = 0; i < 2; i++) {
+                worldMap.movePredators();
+            }
+        }
     }
 
     public void printSomeMove(int c) {
 
         for (int i = 0; i < c; i++) {
-            if (worldMap.getCountOfHerbivore() <= 0) {
-                System.out.println("ТРАВОЯДНЫЕ ВЫМЕРЛИ");
-            } else {
-                for (int j = 0; j < 50; j++) {
-                    System.out.println();
-                }
-                worldMap.moveHerbivores();
-
-                worldMap.printWorldMap();
-                try {
-                    Thread.sleep(750);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
+            for (int j = 0; j < 50; j++) {
+                System.out.println();
+            }
+            makeMove();
+            worldMap.printWorldMap();
+            try {
+                Thread.sleep(750);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
             }
         }
     }
-
-
 }
+
+
+

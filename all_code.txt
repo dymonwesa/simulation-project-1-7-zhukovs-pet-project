@@ -1,0 +1,715 @@
+===== ./src/main/java/Entity/Creature/Creature.java =====
+package Entity.Creature;
+
+import Entity.Entity;
+import Entity.Environment.EmptyCell;
+import Entity.Environment.Grass;
+import Position.Position;
+import WorldMap.WorldMap;
+
+import java.io.PipedInputStream;
+import java.nio.file.attribute.PosixFileAttributes;
+import java.util.*;
+
+public class Creature extends Entity {
+    private int healPoint;
+    private int speed;
+    Position position;
+
+
+    public int getHealPoint() {
+        return healPoint;
+    }
+
+    public int getSpeed() {
+        return speed;
+    }
+
+    public void setHealPoint(int healPoint) {
+        this.healPoint = healPoint;
+    }
+
+    public void setSpeed(int speed) {
+        this.speed = speed;
+    }
+
+    public void makeMove() {
+
+    }
+
+    public Boolean isMoveable(Position position, WorldMap worldMap) {
+        if (worldMap.getEntityAt(position) instanceof EmptyCell || worldMap.getEntityAt(position) instanceof Grass) {
+            return true;
+        }
+        return false;
+    }
+
+    public Position getNextPosition(Position startPosition, Position targetPosition, WorldMap worldMap) {
+        Queue<Position> queue = new LinkedList<>();
+        Map<Position, Position> cameFrom = new HashMap<>();
+        queue.add(startPosition);
+        cameFrom.put(startPosition, null);
+
+        while (!queue.isEmpty()) {
+            Position current = queue.poll();
+            if (current.equals(targetPosition)) {
+                break;
+            }
+            Position[] positions = new Position[4];
+            positions[0] = new Position(current.getX(), current.getY() + 1);
+            positions[1] = new Position(current.getX() + 1, current.getY());
+            positions[2] = new Position(current.getX(), current.getY() - 1);
+            positions[3] = new Position(current.getX() - 1, current.getY());
+            for (int i = 0; i < 4; i++) {
+                if (isMoveable(positions[i], worldMap) && !(cameFrom.containsKey(positions[i]))) {
+                    cameFrom.put(positions[i], current);
+                    queue.add(positions[i]);
+                }
+            }
+        }
+        if (cameFrom.containsKey(targetPosition)) {
+            Position tempPosition = targetPosition;
+            while (true) {
+                if (cameFrom.get(tempPosition).equals(startPosition)) {
+                    return tempPosition;
+                }
+                tempPosition = cameFrom.get(tempPosition);
+            }
+        } else {
+            return startPosition; //stand still
+        }
+    }
+
+
+
+
+
+
+
+        @Override
+        public String toCell () {
+            return " ";
+        }
+    }
+
+===== ./src/main/java/Entity/Creature/Animals/Herbivore.java =====
+package Entity.Creature.Animals;
+
+import Entity.Creature.*;
+import Entity.Entity;
+import Entity.Environment.EmptyCell;
+import Entity.Environment.Grass;
+import Position.Position;
+import WorldMap.WorldMap;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Random;
+
+public class Herbivore extends Creature {
+    private static int numberOfHerbivore;
+    private int healPoint;
+
+    @Override
+    public int getHealPoint() {
+        return healPoint;
+    }
+
+    @Override
+    public void setHealPoint(int healPoint) {
+        this.healPoint = healPoint;
+    }
+
+    public void addTenHP() {
+        this.healPoint += 10;
+    }
+
+    public Herbivore() {
+        this.healPoint = 50;
+        setPlusNumberOfHerbivore();
+    }
+
+
+    public static int getNumberOfHerbivore() {
+        return numberOfHerbivore;
+    }
+
+
+    public static void setPlusNumberOfHerbivore() {
+        Herbivore.numberOfHerbivore = numberOfHerbivore+1;
+    }
+    public static void setMinusNumberOfHerbivore() {
+        Herbivore.numberOfHerbivore = numberOfHerbivore-1;
+    }
+
+
+    public void minusThirtyHP() {
+        this.healPoint -= 30;
+    }
+
+    public void becomeDead(WorldMap worldMap){
+            Position tempPosition = worldMap.getPosition(this);
+            worldMap.putEntityAt(tempPosition,new EmptyCell());
+            setMinusNumberOfHerbivore();
+    }
+
+    public Position getNextPosition(Position p, WorldMap worldMap) {
+        Random random = new Random();
+        Position position = new Position(p.getX(), p.getY());
+        Herbivore herbivore = (Herbivore) worldMap.getEntityAt(position);
+        if (doesAnotherCellExist(worldMap, position)) {
+            Position newPosition = new Position(position.getX(), position.getY());
+            while (true) {
+                int r = random.nextInt(4) + 1;
+                switch (r) {
+                    case 1 -> newPosition.setX(newPosition.getX() + 1);
+                    case 2 -> newPosition.setY(newPosition.getY() + 1);
+                    case 3 -> newPosition.setX(newPosition.getX() - 1);
+                    case 4 -> newPosition.setY(newPosition.getY() - 1);
+                }
+                if (worldMap.getEntityAt(newPosition) instanceof EmptyCell || worldMap.getEntityAt(newPosition) instanceof Grass) {
+                    return newPosition;
+                }
+            }
+        }
+        return p;
+
+    }
+    public void makeStep(Position position,WorldMap worldMap){
+        Position nextPosition = getNextPosition(position,worldMap);
+        if (!nextPosition.equals(position)){
+            if(worldMap.getEntityAt(nextPosition) instanceof Grass){
+                worldMap.putEntityAt(position,new EmptyCell());
+                worldMap.putEntityAt(nextPosition,this);
+            } else if (worldMap.getEntityAt(nextPosition)instanceof EmptyCell)
+                worldMap.putEntityAt(position,new EmptyCell());
+            worldMap.putEntityAt(nextPosition,this);
+            this.addTenHP();
+        }
+    }
+
+    public void makeMove(Position position, WorldMap worldMap) {
+        if (this.getHealPoint()<=0){
+            becomeDead(worldMap);
+        } else makeStep(position,worldMap);
+    }
+
+
+    public boolean doesAnotherCellExist(WorldMap worldMap, Position position) {
+        for (int i = 0; i < 4; i++) {
+            Position newPosition = new Position(position.getX(), position.getY());
+            switch (i) {
+                case 0 -> newPosition.setX(newPosition.getX() + 1);
+                case 1 -> newPosition.setX(newPosition.getX() - 1);
+                case 2 -> newPosition.setY(newPosition.getY() + 1);
+                case 3 -> newPosition.setY(newPosition.getY() - 1);
+            }
+            if (worldMap.getEntityAt(newPosition) instanceof EmptyCell || worldMap.getEntityAt(newPosition) instanceof Grass) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+
+    @Override
+    public String toCell() {
+        return "🐇 ";
+    }
+
+}
+
+
+===== ./src/main/java/Entity/Creature/Animals/Predator.java =====
+package Entity.Creature.Animals;
+
+import Entity.Creature.Creature;
+import Entity.Entity;
+import Entity.Environment.EmptyCell;
+import Position.Position;
+import WorldMap.WorldMap;
+
+import javax.print.attribute.HashDocAttributeSet;
+import java.util.HashMap;
+import java.util.Map;
+
+public class Predator extends Creature {
+
+    @Override
+    public String toCell() {
+        return "🐍 ";
+    }
+
+
+    public void getAttack(Herbivore herbivore) {
+        herbivore.minusThirtyHP();
+    }
+
+    //FINDING
+    public Herbivore findVictimNearby(Position position, WorldMap worldMap) {
+        Position[] positions = {
+                new Position(position.getX(), position.getY() + 1), new Position(position.getX() + 1, position.getY() + 1),
+                new Position(position.getX() + 1, position.getY()), new Position(position.getX() + 1, position.getY() - 1),
+                new Position(position.getX(), position.getY() - 1), new Position(position.getX() - 1, position.getY() - 1),
+                new Position(position.getX() - 1, position.getY()), new Position(position.getX() - 1, position.getY() + 1)};
+
+        for (Position p : positions) {
+            Entity entity = worldMap.getEntityAt(p);
+            if (entity instanceof Herbivore) {
+                return (Herbivore) entity;
+            }
+        }
+        return null;
+
+    }
+
+    public Position getNearestHerbivore(Position predatorPosition, HashMap<Position, Herbivore> herbivorePositionMap) {
+        int firstX = predatorPosition.getX();
+        int firstY = predatorPosition.getY();
+        int tempDistance = 10000;
+        Position positionHerbivore = new Position(firstX, firstY);
+        for (Map.Entry<Position, Herbivore> entry : herbivorePositionMap.entrySet()) {
+            int secondX = entry.getKey().getX();
+            int secondY = entry.getKey().getY();
+            int distance = Math.abs((firstX - secondX) + (firstY - secondY));
+            if (tempDistance > distance) {
+                tempDistance = distance;
+                positionHerbivore = entry.getKey();
+            }
+        }
+        return positionHerbivore;
+    }
+
+    //MOVING
+    public void makeStep(Position position, WorldMap worldMap) {
+        Predator predator = (Predator) worldMap.getEntityAt(position);
+        Position nextPosition = getNextPosition(position, getNearestHerbivore(position, worldMap.getHerbivorePosition()), worldMap);
+        if (!nextPosition.equals(position)) {
+            worldMap.putEntityAt(nextPosition, predator);
+            worldMap.putEntityAt(position, new EmptyCell());
+        }
+    }
+
+
+    public void makeMove(Position position, WorldMap worldMap) {
+        if (findVictimNearby(position, worldMap) != null) {
+            getAttack(findVictimNearby(position, worldMap));
+        } else makeStep(position, worldMap);
+    }
+
+
+}
+
+===== ./src/main/java/Entity/Creature/CreatureTest.java =====
+package Entity.Creature;
+
+import Position.Position;
+import WorldMap.WorldMap;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class CreatureTest {
+    @Test
+    void getNextPosition_movesTowardsAdjacentTarget() {
+        // Arrange
+        WorldMap worldMap = new WorldMap(10, 10);
+        Position start = new Position(5, 5);
+        Position target = new Position(5, 6);
+        Creature creature = new Creature();
+
+        // Act
+        Position result = creature.getNextPosition(start, target, worldMap);
+
+        // Assert
+        assertEquals(target, result);
+    }
+}
+===== ./src/main/java/Entity/Environment/Rock.java =====
+package Entity.Environment;
+
+import Entity.Entity;
+
+public class Rock extends Entity {
+    @Override
+    public String toCell() {
+        return "🗿 ";
+    }
+}
+
+===== ./src/main/java/Entity/Environment/EmptyCell.java =====
+package Entity.Environment;
+
+import Entity.Entity;
+
+public class EmptyCell extends Entity {
+    
+    @Override
+    public String toCell() {
+        return "◾️ ";
+    }
+}
+
+===== ./src/main/java/Entity/Environment/Grass.java =====
+package Entity.Environment;
+
+import Entity.Entity;
+
+public class Grass extends Entity {
+    @Override
+    public String toCell() {
+        return "🌿 ";
+    }
+}
+
+===== ./src/main/java/Entity/Entity.java =====
+package Entity;
+
+public abstract class Entity {
+    private static int entityCounter = 0;
+
+    public Entity() {
+        entityCounter++;
+    }
+
+    public abstract String toCell();
+
+
+
+
+}
+
+===== ./src/main/java/Position/Position.java =====
+package Position;
+
+import java.util.Objects;
+
+public class Position {
+    private int x;
+    private int y;
+
+
+    public Position(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
+    public Position getPosition(){
+        return new Position(x,y);
+    }
+    public int getX() {
+        return x;
+    }
+
+    public int getY() {
+        return y;
+    }
+
+    public void setX(int x) {
+        this.x = x;
+    }
+
+    public void setY(int y) {
+        this.y = y;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Position position = (Position) o;
+        return x == position.x && y == position.y;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y);
+    }
+}
+
+===== ./src/main/java/Simulation/Simulation.java =====
+package Simulation;
+
+import Entity.Creature.Animals.Herbivore;
+import WorldMap.WorldMap;
+
+import javax.crypto.spec.PSource;
+
+public class Simulation {
+    WorldMap worldMap;
+
+    public Simulation(int widthOfMap, int heightOfMap) {
+        this.worldMap = new WorldMap(widthOfMap, heightOfMap);
+    }
+
+    public Simulation() {
+        this.worldMap = new WorldMap();
+    }
+
+    public void printResult() {
+        worldMap.printWorldMap();
+    }
+
+    public void makeMove() {
+        worldMap.moveHerbivores();
+        worldMap.movePredators();
+    }
+
+    public void printSomeMove(int c) {
+
+        for (int i = 0; i < c; i++) {
+            if (worldMap.getCountOfHerbivore() <= 0) {
+                System.out.println("ТРАВОЯДНЫЕ ВЫМЕРЛИ");
+            } else {
+                for (int j = 0; j < 50; j++) {
+                    System.out.println();
+                }
+                makeMove();
+                worldMap.printWorldMap();
+                try {
+                    Thread.sleep(750);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+
+}
+
+===== ./src/main/java/Main.java =====
+import Simulation.Simulation;
+
+public class Main{
+    public static void main(String[] args) {
+        Simulation simulation = new Simulation(25, 25);
+        simulation.printResult();
+        simulation.printSomeMove(100);
+    }
+}
+===== ./src/main/java/WorldMap/WorldMap.java =====
+package WorldMap;
+
+import Entity.*;
+import Entity.Creature.Animals.Herbivore;
+import Entity.Creature.Animals.Predator;
+import Entity.Environment.EmptyCell;
+import Entity.Environment.Grass;
+import Entity.Environment.Rock;
+import Position.Position;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Random;
+
+public class WorldMap {
+
+    private HashMap<Position, Entity> cells;
+    private int widthOfMap;
+    private int heightOfMap;
+    private int sizeOfMap;
+    Random random = new Random();
+
+
+    public WorldMap(int widthOfMap, int heightOfMap) {
+        this.cells = new HashMap<Position, Entity>();
+        this.widthOfMap = widthOfMap;
+        this.heightOfMap = heightOfMap;
+        this.sizeOfMap = widthOfMap * heightOfMap;
+        generateRandomObjectsOnMap();
+    }
+
+    public WorldMap() {
+        this.cells = new HashMap<Position, Entity>();
+        this.widthOfMap = 25;
+        this.heightOfMap = 25;
+        this.sizeOfMap = 25 * 25;
+        generateRandomObjectsOnMap();
+    }
+
+    public int getWidthOfMap() {
+        return widthOfMap;
+    }
+
+    public int getHeightOfMap() {
+        return heightOfMap;
+    }
+
+    public int getSizeOfMap() {
+        return sizeOfMap;
+    }
+
+
+    public void putEntityAt(Position position, Entity entity) {
+        cells.put(position, entity);
+    }
+
+    public void removeEntity(Position position, Entity entity) {
+        cells.remove(position, entity);
+    }
+
+    public String getCellOfMap(Position position) {
+        return cells.get(position).toCell();
+    }
+
+    public Entity getEntityAt(Position position) {
+        return cells.get(position);
+    }
+
+    public int getCountOfHerbivore(){
+       return Herbivore.getNumberOfHerbivore();
+    }
+
+
+
+
+    //FILLING MAP
+    public void fillEmptyMap() {
+        for (int columns = 1; columns <= getWidthOfMap(); columns++) {
+            for (int rows = 1; rows <= getHeightOfMap(); rows++) {
+                putEntityAt(new Position(columns, rows), new EmptyCell());
+            }
+        }
+    }
+    public void generateRandomObjectsOnMap() {
+        fillEmptyMap();
+        fillRandomPredatorOnMap(5);
+        fillRandomHerbivoreOnMap(5);
+        fillRandomGrassOnMap(10);
+        fillRandomRockOnMap(7);
+    }
+
+    public void fillRandomHerbivoreOnMap(int number) {
+        for (int i = 0; i < number; i++) {
+            int columns = random.nextInt(1, getWidthOfMap() + 1);
+            int rows = random.nextInt(1, getHeightOfMap() + 1);
+            if (cells.get(new Position(columns, rows)) instanceof EmptyCell) {
+                cells.put(new Position(columns, rows), new Herbivore());
+            } else i--;
+        }
+    }
+
+    public void fillRandomPredatorOnMap(int number) {
+        for (int i = 0; i < number; i++) {
+            int columns = random.nextInt(1, getWidthOfMap() + 1);
+            int rows = random.nextInt(1, getHeightOfMap() + 1);
+            if (cells.get(new Position(columns, rows)) instanceof EmptyCell) {
+                cells.put(new Position(columns, rows), new Predator());
+            } else i--;
+        }
+    }
+
+    public void fillRandomGrassOnMap(int number) {
+        for (int i = 0; i < number; i++) {
+            int columns = random.nextInt(1, getWidthOfMap() + 1);
+            int rows = random.nextInt(1, getHeightOfMap() + 1);
+            if (cells.get(new Position(columns, rows)) instanceof EmptyCell) {
+                cells.put(new Position(columns, rows), new Grass());
+            } else i--;
+        }
+    }
+
+    public void fillRandomRockOnMap(int number) {
+        for (int i = 0; i < number; i++) {
+            int columns = random.nextInt(1, getWidthOfMap() + 1);
+            int rows = random.nextInt(1, getHeightOfMap() + 1);
+            if (cells.get(new Position(columns, rows)) instanceof EmptyCell) {
+                cells.put(new Position(columns, rows), new Rock());
+            } else i--;
+        }
+    }
+    //GET POSITION
+    public Position getPosition(Entity entity){
+        for (Map.Entry<Position,Entity> entry : cells.entrySet())
+            if (entry.getValue().equals(entity)){
+                return entry.getKey();
+            }
+        return null;
+    }
+
+
+    //GET POSITIONs
+    public HashMap<Position, Herbivore> getHerbivorePosition() {
+        HashMap<Position, Herbivore> herbivorePositionMap = new HashMap<>();
+        for (int columns = 1; columns <= getWidthOfMap(); columns++) {
+            for (int rows = 1; rows <= getHeightOfMap(); rows++) {
+                if (cells.get(new Position(columns, rows)) instanceof Herbivore) {
+                    herbivorePositionMap.put(new Position(columns, rows), (Herbivore) cells.get(new Position(columns, rows)));
+                }
+            }
+        }
+        return herbivorePositionMap;
+    }
+
+    public HashMap<Position, Predator> getPredatorPosition() {
+        HashMap<Position, Predator> PredatorPositionMap = new HashMap<>();
+        for (int columns = 1; columns <= getWidthOfMap(); columns++) {
+            for (int rows = 1; rows <= getHeightOfMap(); rows++) {
+                if (cells.get(new Position(columns, rows)) instanceof Predator) {
+                    PredatorPositionMap.put(new Position(columns, rows), (Predator) cells.get(new Position(columns, rows)));
+                }
+            }
+        }
+        return PredatorPositionMap;
+    }
+
+    public HashMap<Position, Grass> getGrassPosition() {
+        HashMap<Position, Grass> GrassPositionMap = new HashMap<>();
+        for (int columns = 1; columns <= getWidthOfMap(); columns++) {
+            for (int rows = 1; rows <= getHeightOfMap(); rows++) {
+                if (cells.get(new Position(columns, rows)) instanceof Grass) {
+                    GrassPositionMap.put(new Position(columns, rows), (Grass) cells.get(new Position(columns, rows)));
+                }
+            }
+        }
+        return GrassPositionMap;
+    }
+
+    public HashMap<Position, Rock> getRockPosition() {
+        HashMap<Position, Rock> RockPositionMap = new HashMap<>();
+        for (int columns = 1; columns <= getWidthOfMap(); columns++) {
+            for (int rows = 1; rows <= getHeightOfMap(); rows++) {
+                if (cells.get(new Position(columns, rows)) instanceof Rock) {
+                    RockPositionMap.put(new Position(columns, rows), (Rock) cells.get(new Position(columns, rows)));
+                }
+            }
+        }
+        return RockPositionMap;
+    }
+
+    //MOVE ANIMALS
+    public void moveHerbivores() {
+        for (Map.Entry<Position, Herbivore> entry : getHerbivorePosition().entrySet()) {
+            Position position = entry.getKey();
+            Herbivore herbivore = entry.getValue();
+            herbivore.makeMove(position, this);
+
+        }
+    }
+
+    public void movePredators(){
+        for (Map.Entry<Position,Predator> entry : getPredatorPosition().entrySet()){
+            Position position = entry.getKey();
+            Predator predator = entry.getValue();
+            predator.makeMove(position, this);
+        }
+    }
+
+    //PRINT
+    public void printWorldMap() {
+        for (int columns = 1; columns <= getWidthOfMap(); columns++) {
+            System.out.println();
+            for (int rows = 1; rows <= getHeightOfMap(); rows++) {
+                Position position = new Position(columns, rows);
+                System.out.print(cells.get(position).toCell() + " ");
+            }
+        }
+    }
+
+
+}
+
+
+
+
+
+

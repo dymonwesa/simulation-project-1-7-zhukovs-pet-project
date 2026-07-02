@@ -60,7 +60,8 @@ public class Creature extends Entity {
             positions[2] = new Position(current.getX(), current.getY() - 1);
             positions[3] = new Position(current.getX() - 1, current.getY());
             for (int i = 0; i < 4; i++) {
-                if (isMoveable(positions[i], worldMap) && !(cameFrom.containsKey(positions[i]))) {
+                boolean isTarget = positions[i].equals(targetPosition);
+                if ((isMoveable(positions[i], worldMap) || isTarget) && !(cameFrom.containsKey(positions[i]))) {
                     cameFrom.put(positions[i], current);
                     queue.add(positions[i]);
                 }
