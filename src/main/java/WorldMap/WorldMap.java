@@ -50,7 +50,7 @@ public class WorldMap {
     }
 
 
-    public void addEntity(Position position, Entity entity) {
+    public void putEntityAt(Position position, Entity entity) {
         cells.put(position, entity);
     }
 
@@ -62,24 +62,23 @@ public class WorldMap {
         return cells.get(position).toCell();
     }
 
-    public void fillEmptyMap() {
-        for (int columns = 1; columns <= getWidthOfMap(); columns++) {
-            for (int rows = 1; rows <= getHeightOfMap(); rows++) {
-                addEntity(new Position(columns, rows), new EmptyCell());
-            }
-        }
-    }
-
     public Entity getEntityAt(Position position) {
         return cells.get(position);
     }
 
-    public void putEntityAt(Position position, Entity entity) {
-        cells.put(position, entity);
-    }
+
+
+
 
 
     //FILLING MAP
+    public void fillEmptyMap() {
+        for (int columns = 1; columns <= getWidthOfMap(); columns++) {
+            for (int rows = 1; rows <= getHeightOfMap(); rows++) {
+                putEntityAt(new Position(columns, rows), new EmptyCell());
+            }
+        }
+    }
     public void generateRandomObjectsOnMap() {
         fillEmptyMap();
         fillRandomPredatorOnMap(5);
@@ -127,9 +126,17 @@ public class WorldMap {
             } else i--;
         }
     }
-
-
     //GET POSITION
+    public Position getPosition(Entity entity){
+        for (Map.Entry<Position,Entity> entry : cells.entrySet())
+            if (entry.getValue().equals(entity)){
+                return entry.getKey();
+            }
+        return null;
+    }
+
+
+    //GET POSITIONs
     public HashMap<Position, Herbivore> getHerbivorePosition() {
         HashMap<Position, Herbivore> herbivorePositionMap = new HashMap<>();
         for (int columns = 1; columns <= getWidthOfMap(); columns++) {

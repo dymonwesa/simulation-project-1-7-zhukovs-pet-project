@@ -25,13 +25,17 @@ public class Herbivore extends Creature {
         this.healPoint = healPoint;
     }
 
-
     public void addTenHP() {
         this.healPoint += 10;
     }
 
     public void minusThirtyHP() {
         this.healPoint -= 30;
+    }
+
+    public void becomeDead(WorldMap worldMap){
+            Position tempPosition = worldMap.getPosition(this);
+            worldMap.putEntityAt(tempPosition,new EmptyCell());
     }
 
     public Position getNextPosition(Position p, WorldMap worldMap) {
@@ -50,17 +54,13 @@ public class Herbivore extends Creature {
                 }
                 if (worldMap.getEntityAt(newPosition) instanceof EmptyCell || worldMap.getEntityAt(newPosition) instanceof Grass) {
                     return newPosition;
-                    //worldMap.putEntityAt(newPosition, herbivore);
-                //worldMap.putEntityAt(position, new EmptyCell());
                 }
             }
         }
         return p;
 
     }
-
-    //нужно будет добавить доп метод для return nextPos
-    public void makeMove(Position position, WorldMap worldMap) {
+    public void makeStep(Position position,WorldMap worldMap){
         Position nextPosition = getNextPosition(position,worldMap);
         if (!nextPosition.equals(position)){
             if(worldMap.getEntityAt(nextPosition) instanceof Grass){
@@ -68,9 +68,15 @@ public class Herbivore extends Creature {
                 worldMap.putEntityAt(nextPosition,this);
             } else if (worldMap.getEntityAt(nextPosition)instanceof EmptyCell)
                 worldMap.putEntityAt(position,new EmptyCell());
-                worldMap.putEntityAt(nextPosition,this);
-                this.addTenHP();
+            worldMap.putEntityAt(nextPosition,this);
+            this.addTenHP();
         }
+    }
+
+    public void makeMove(Position position, WorldMap worldMap) {
+        if (this.getHealPoint()<=0){
+            becomeDead(worldMap);
+        } else makeStep(position,worldMap);
     }
 
 
